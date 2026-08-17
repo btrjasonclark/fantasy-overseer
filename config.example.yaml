@@ -1,0 +1,53 @@
+# Fantasy Overseer config
+#
+# season: the NFL season year (e.g. 2026)
+# current_week: the last completed week to pull. Leave as 0 to auto-detect
+#   from ESPN (recommended once the season has started).
+#
+# swid / espn_s2: cookies for a logged-in ESPN account, needed for PRIVATE
+# leagues. Only required if you (or the leagues) aren't public.
+# To get them:
+#   1. Log into fantasy.espn.com in Chrome/Safari, open any of your leagues.
+#   2. Open DevTools -> Application/Storage -> Cookies -> https://fantasy.espn.com
+#   3. Copy the values of "SWID" (looks like {ABC-123-...}) and "espn_s2"
+#      (a long string).
+# One ESPN account's cookies work for every league that account belongs to,
+# so if you're in all 10 leagues under one account, fill these in once at
+# the top level and leave each league's swid/espn_s2 blank.
+#
+# league_id: found in the league's ESPN URL, e.g.
+#   https://fantasy.espn.com/football/league?leagueId=1234567  -> 1234567
+
+season: 2026
+current_week: 0
+
+swid: ""
+espn_s2: ""
+
+leagues:
+  - league_id: 1000001
+    name: "League 1 - Replace Me"
+  - league_id: 1000002
+    name: "League 2 - Replace Me"
+  - league_id: 1000003
+    name: "League 3 - Replace Me"
+  - league_id: 1000004
+    name: "League 4 - Replace Me"
+  - league_id: 1000005
+    name: "League 5 - Replace Me"
+  - league_id: 1000006
+    name: "League 6 - Replace Me"
+  - league_id: 1000007
+    name: "League 7 - Replace Me"
+  - league_id: 1000008
+    name: "League 8 - Replace Me"
+  - league_id: 1000009
+    name: "League 9 - Replace Me"
+  - league_id: 1000010
+    name: "League 10 - Replace Me"
+
+# Playoff bracket settings (used once the regular season ends)
+bracket:
+  teams_per_league: 1        # how many top teams from each league make the cross-league bracket
+  seed_by: power_score        # power_score | wins | points_for
+  regular_season_end_week: 14 # first week AFTER this one is treated as bracket play

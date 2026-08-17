@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Fantasy Overseer</title>
+<style>
+  :root {
+    --bg: #f5f6f4;
+    --panel: #ffffff;
+    --panel-2: #eef0ec;
+    --ink: #16202f;
+    --ink-dim: #5b6675;
+    --accent: #b9781f;
+    --accent-ink: #ffffff;
+    --accent-2: #1f7a5c;
+    --danger: #b3423e;
+    --line: rgba(10, 20, 30, 0.1);
+    --radius: 6px;
+    --shadow: 0 1px 2px rgba(20, 30, 20, 0.06), 0 8px 24px rgba(20, 30, 20, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c1420;
+      --panel: #141d2c;
+      --panel-2: #1b2636;
+      --ink: #eef1f6;
+      --ink-dim: #97a3b4;
+      --accent: #e8a23d;
+      --accent-ink: #191100;
+      --accent-2: #3fae8a;
+      --danger: #d9534f;
+      --line: rgba(255, 255, 255, 0.09);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0c1420; --panel: #141d2c; --panel-2: #1b2636; --ink: #eef1f6; --ink-dim: #97a3b4;
+    --accent: #e8a23d; --accent-ink: #191100; --accent-2: #3fae8a; --danger: #d9534f;
+    --line: rgba(255, 255, 255, 0.09); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 28px rgba(0,0,0,.35);
+  }
+  :root[data-theme="light"] {
+    --bg: #f5f6f4; --panel: #ffffff; --panel-2: #eef0ec; --ink: #16202f; --ink-dim: #5b6675;
+    --accent: #b9781f; --accent-ink: #ffffff; --accent-2: #1f7a5c; --danger: #b3423e;
+    --line: rgba(10,20,30,.1); --shadow: 0 1px 2px rgba(20,30,20,.06), 0 8px 24px rgba(20,30,20,.05);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.4;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px 64px; }
+
+  header.top {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    padding: 18px 20px 14px;
+  }
+  header.top .inner { max-width: 1120px; margin: 0 auto; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand .mark { font-weight: 800; letter-spacing: -0.02em; font-size: 22px; }
+  .brand .mark span { color: var(--accent); }
+  .meta { color: var(--ink-dim); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  section { margin-top: 40px; }
+  h2 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-dim); font-weight: 700; margin: 0 0 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  .awards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .award-card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px; box-shadow: var(--shadow);
+  }
+  .award-card .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-dim); font-weight: 700; margin-bottom: 8px; }
+  .award-card .team { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+  .award-card .league { color: var(--ink-dim); font-size: 12.5px; margin-top: 2px; }
+  .award-card .value { margin-top: 10px; font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .award-card .value small { font-size: 12px; font-weight: 600; color: var(--ink-dim); }
+  .award-card.accent-top { border-top: 3px solid var(--accent); }
+  .award-card.accent-bottom { border-top: 3px solid var(--danger); }
+  .award-card.accent-blowout { border-top: 3px solid var(--accent-2); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .table-scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  th, td { padding: 9px 12px; text-align: left; white-space: nowrap; }
+  th {
+    position: sticky; top: 0; background: var(--panel-2); color: var(--ink-dim);
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;
+    border-bottom: 1px solid var(--line); cursor: pointer; user-select: none;
+  }
+  th:hover { color: var(--ink); }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr { border-bottom: 1px solid var(--line); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--panel-2); }
+  td.rank { color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+  .power-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .power-bar { height: 6px; width: 70px; background: var(--panel-2); border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+  .power-bar > div { height: 100%; background: var(--accent); }
+  .pill { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 11.5px; font-weight: 700; }
+  .pill.W { background: color-mix(in srgb, var(--accent-2) 18%, transparent); color: var(--accent-2); }
+  .pill.L { background: color-mix(in srgb, var(--danger) 15%, transparent); color: var(--danger); }
+  .pill.T { background: var(--panel-2); color: var(--ink-dim); }
+
+  .leaderboard { list-style: none; margin: 0; padding: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .leaderboard li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .leaderboard li:last-child { border-bottom: none; }
+  .leaderboard .lb-rank { width: 22px; color: var(--ink-dim); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .leaderboard .lb-team { font-weight: 600; flex: 1; }
+  .leaderboard .lb-league { color: var(--ink-dim); font-size: 12.5px; }
+  .leaderboard .lb-count { font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+  .bracket-scroll { overflow-x: auto; padding-bottom: 8px; }
+  .bracket { display: flex; gap: 36px; min-width: max-content; padding: 4px 2px; }
+  .bracket-round { display: flex; flex-direction: column; justify-content: space-around; gap: 20px; min-width: 220px; }
+  .bracket-round .round-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-dim); font-weight: 700; text-align: center; margin-bottom: 4px; }
+  .matchup { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .matchup .side { display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; font-size: 13px; }
+  .matchup .side + .side { border-top: 1px solid var(--line); }
+  .matchup .side.winner { font-weight: 700; background: color-mix(in srgb, var(--accent-2) 12%, transparent); }
+  .matchup .side .score { font-variant-numeric: tabular-nums; color: var(--ink-dim); }
+  .matchup .side.winner .score { color: var(--accent-2); }
+  .champion-banner {
+    margin-top: 16px; padding: 14px 18px; border-radius: var(--radius);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 18%, transparent), transparent);
+    border: 1px solid var(--line); font-weight: 700; font-size: 15px;
+  }
+  .champion-banner span { color: var(--accent); }
+
+  .empty-note { color: var(--ink-dim); font-size: 13.5px; padding: 16px; background: var(--panel); border: 1px dashed var(--line); border-radius: var(--radius); }
+  .week-filter { font-size: 13px; color: var(--ink-dim); margin-bottom: 10px; }
+  .week-filter select {
+    background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 4px;
+    padding: 4px 8px; font-size: 13px;
+  }
+  footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--ink-dim); font-size: 12.5px; }
+</style>
+</head>
+<body>
+  <header class="top">
+    <div class="inner">
+      <div class="brand"><span class="mark">FANTASY <span>OVERSEER</span></span></div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section id="awards-section">
+      <h2 id="awards-heading">This Week's Awards</h2>
+      <div class="awards-grid" id="awards-grid"></div>
+    </section>
+
+    <section>
+      <h2>Combined Standings — All Leagues</h2>
+      <div class="table-scroll">
+        <table id="standings-table">
+          <thead>
+            <tr>
+              <th data-key="overall_rank" class="num">Rank</th>
+              <th data-key="team_name">Team</th>
+              <th data-key="league_name">League</th>
+              <th data-key="wins" class="num">W</th>
+              <th data-key="losses" class="num">L</th>
+              <th data-key="ties" class="num">T</th>
+              <th data-key="points_for" class="num">PF</th>
+              <th data-key="points_against" class="num">PA</th>
+              <th data-key="power_score" class="num">Power Score</th>
+            </tr>
+          </thead>
+          <tbody id="standings-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Boss of the Week — Season Leaders</h2>
+      <ol class="leaderboard" id="boss-leaderboard"></ol>
+    </section>
+
+    <section id="bracket-section">
+      <h2>Cross-League Bracket</h2>
+      <div id="bracket-content"></div>
+    </section>
+
+    <section>
+      <h2>Weekly Scores</h2>
+      <div class="week-filter">
+        Week <select id="week-select"></select>
+      </div>
+      <div class="table-scroll">
+        <table id="weekly-table">
+          <thead>
+            <tr>
+              <th>Team</th><th>League</th><th class="num">Score</th><th>Opponent</th>
+              <th class="num">Opp Score</th><th class="num">Margin</th><th>Result</th><th class="num">Bench Pts</th>
+            </tr>
+          </thead>
+          <tbody id="weekly-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Power Score = 60% season win% + 40% points-for percentile within each team's own league (keeps leagues with
+      different scoring settings comparable). It's a fun combined ranking, not an official standing.
+      Generated <span id="footer-time"></span>.
+    </footer>
+  </div>
+
+<script>
+const DATA = __DASHBOARD_DATA__;
+
+const fmt1 = n => (n === null || n === undefined) ? "—" : Number(n).toFixed(1);
+const fmt2 = n => (n === null || n === undefined) ? "—" : Number(n).toFixed(2);
+const pct = n => (n === null || n === undefined) ? "—" : (Number(n) * 100).toFixed(1) + "%";
+
+document.getElementById("meta").textContent =
+  `Season ${DATA.season} · Through Week ${DATA.current_week} · Updated ${new Date(DATA.generated_at).toLocaleString()}`;
+document.getElementById("footer-time").textContent = new Date(DATA.generated_at).toLocaleString();
+
+// ---------- Awards ----------
+const weeks = Object.keys(DATA.awards).map(Number).sort((a, b) => a - b);
+const latestWeek = weeks[weeks.length - 1];
+document.getElementById("awards-heading").textContent = latestWeek ? `Week ${latestWeek} Awards` : "Awards";
+
+const AWARD_META = {
+  boss_of_the_week: { title: "Boss of the Week", cls: "accent-top", metric: r => `${fmt1(r.score)} <small>pts</small>` },
+  kitchen_table_award: { title: "Kitchen Table Award", cls: "accent-bottom", metric: r => `${fmt1(r.score)} <small>pts</small>` },
+  biggest_blowout: { title: "Biggest Blowout", cls: "accent-blowout", metric: r => `+${fmt1(r.margin)} <small>margin</small>` },
+  nailbiter: { title: "Nail-Biter", cls: "", metric: r => `${fmt1(r.margin)} <small>margin</small>` },
+  left_on_the_bench: { title: "Left on the Bench", cls: "", metric: r => `${fmt1(r.bench_points)} <small>bench pts</small>` },
+};
+
+const awardsGrid = document.getElementById("awards-grid");
+if (latestWeek) {
+  const a = DATA.awards[latestWeek];
+  for (const [key, meta] of Object.entries(AWARD_META)) {
+    const r = a[key];
+    if (!r) continue;
+    const card = document.createElement("div");
+    card.className = `award-card ${meta.cls}`;
+    card.innerHTML = `
+      <div class="label">${meta.title}</div>
+      <div class="team">${r.team_name}</div>
+      <div class="league">${r.league_name}</div>
+      <div class="value">${meta.metric(r)}</div>`;
+    awardsGrid.appendChild(card);
+  }
+} else {
+  awardsGrid.innerHTML = `<div class="empty-note">No completed weeks yet.</div>`;
+}
+
+// ---------- Standings ----------
+let standingsSort = { key: "overall_rank", dir: 1 };
+function renderStandings() {
+  const rows = [...DATA.standings].sort((x, y) => (x[standingsSort.key] > y[standingsSort.key] ? 1 : -1) * standingsSort.dir);
+  const maxPower = Math.max(...DATA.standings.map(r => r.power_score), 1);
+  document.getElementById("standings-body").innerHTML = rows.map(r => `
+    <tr>
+      <td class="rank">${r.overall_rank}</td>
+      <td>${r.team_name}</td>
+      <td>${r.league_name}</td>
+      <td class="num">${r.wins}</td>
+      <td class="num">${r.losses}</td>
+      <td class="num">${r.ties}</td>
+      <td class="num">${fmt1(r.points_for)}</td>
+      <td class="num">${fmt1(r.points_against)}</td>
+      <td class="num"><div class="power-bar-wrap"><div class="power-bar"><div style="width:${(r.power_score / maxPower) * 100}%"></div></div>${fmt1(r.power_score)}</div></td>
+    </tr>`).join("");
+}
+document.querySelectorAll("#standings-table th[data-key]").forEach(th => {
+  th.addEventListener("click", () => {
+    const key = th.dataset.key;
+    standingsSort = { key, dir: standingsSort.key === key ? -standingsSort.dir : -1 };
+    renderStandings();
+  });
+});
+renderStandings();
+
+// ---------- Boss leaderboard ----------
+document.getElementById("boss-leaderboard").innerHTML = DATA.boss_leaderboard.length
+  ? DATA.boss_leaderboard.map((r, i) => `
+      <li>
+        <span class="lb-rank">${i + 1}</span>
+        <span class="lb-team">${r.team_name} <span class="lb-league">— ${r.league_name}</span></span>
+        <span class="lb-count">${r.weekly_high_scores}×</span>
+      </li>`).join("")
+  : `<li class="empty-note">No completed weeks yet.</li>`;
+
+// ---------- Bracket ----------
+const bracketEl = document.getElementById("bracket-content");
+if (DATA.bracket.status === "not_started") {
+  bracketEl.innerHTML = `<div class="empty-note">${DATA.bracket.message}</div>`;
+} else {
+  const rounds = DATA.bracket.rounds.map(rnd => `
+    <div class="bracket-round">
+      <div class="round-title">${rnd.name} · Wk ${rnd.week}</div>
+      ${rnd.matchups.map(m => `
+        <div class="matchup">
+          <div class="side ${m.winner && m.a && m.winner.team_id === m.a.team_id ? 'winner' : ''}">
+            <span>${m.label_a}</span><span class="score">${fmt1(m.score_a)}</span>
+          </div>
+          <div class="side ${m.winner && m.b && m.winner.team_id === m.b.team_id ? 'winner' : ''}">
+            <span>${m.label_b}</span><span class="score">${fmt1(m.score_b)}</span>
+          </div>
+        </div>`).join("")}
+    </div>`).join("");
+  bracketEl.innerHTML = `<div class="bracket-scroll"><div class="bracket">${rounds}</div></div>` +
+    (DATA.bracket.champion ? `<div class="champion-banner">🏆 Champion: <span>${DATA.bracket.champion.team_name}</span> (${DATA.bracket.champion.league_name})</div>` : "");
+}
+
+// ---------- Weekly scores ----------
+const weekSelect = document.getElementById("week-select");
+weekSelect.innerHTML = weeks.map(w => `<option value="${w}">${w}</option>`).join("");
+if (latestWeek) weekSelect.value = latestWeek;
+function renderWeekly() {
+  const w = Number(weekSelect.value);
+  const rows = DATA.records.filter(r => r.week === w && r.result !== "BYE").sort((a, b) => b.score - a.score);
+  document.getElementById("weekly-body").innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.team_name}</td>
+      <td>${r.league_name}</td>
+      <td class="num">${fmt1(r.score)}</td>
+      <td>${r.opponent}</td>
+      <td class="num">${fmt1(r.opponent_score)}</td>
+      <td class="num">${r.margin > 0 ? "+" : ""}${fmt1(r.margin)}</td>
+      <td><span class="pill ${r.result}">${r.result}</span></td>
+      <td class="num">${fmt1(r.bench_points)}</td>
+    </tr>`).join("");
+}
+weekSelect.addEventListener("change", renderWeekly);
+if (weeks.length) renderWeekly();
+</script>
+</body>
+</html>

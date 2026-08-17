@@ -1,0 +1,12 @@
+# Real config with league IDs / ESPN auth cookies — never commit this
+config.yaml
+
+# Generated output
+output/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
